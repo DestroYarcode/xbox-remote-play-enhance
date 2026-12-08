@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Vorschau Bildverbesserung</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0c100e;
+      color: #e7f0ea;
+      font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+    main { padding: 20px 24px 40px; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p { margin: 0 0 14px; color: #a9bdb1; max-width: 760px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+    button, input { font: inherit; }
+    button {
+      background: #107c10;
+      color: white;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    button.off { background: #2c3833; }
+    .pair { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+    figure { margin: 0; }
+    figcaption { margin-bottom: 6px; color: #d5e6db; }
+    video {
+      width: 640px;
+      height: 360px;
+      background: #000;
+      display: block;
+      object-fit: fill;
+    }
+    #under {
+      position: fixed;
+      z-index: 1;
+      padding: 6px 10px;
+    }
+    #probe, #clicks { font-family: Consolas, monospace; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vorschau: Browser links, Hochskalierung rechts</h1>
+    <p>Das Muster ist 320×180 und wird auf 640×360 gezogen. Links macht das der Browser, rechts der gleiche Filter wie im Xbox-Stream.</p>
+    <div class="controls">
+      <button id="toggle" type="button">An</button>
+      <label>Schärfe <input id="sharp" type="range" min="0" max="100" value="70" /></label>
+      <button id="compare" type="button" class="off">Vergleich aus</button>
+      <span id="stats"></span>
+    </div>
+    <div class="pair">
+      <figure>
+        <figcaption>Original, vom Browser gestreckt</figcaption>
+        <video id="raw" muted playsinline></video>
+      </figure>
+      <figure>
+        <figcaption>FSR auf der Grafikkarte</figcaption>
+        <video id="up" muted playsinline></video>
+      </figure>
+    </div>
+    <p id="probe">Prüfe…</p>
+    <p id="clicks">Klicks: 0</p>
+  </main>
+  <button id="under" type="button">Klick durchs Bild</button>
+  <script src="../extension/layout.js"></script>
+  <script src="../extension/shaders.js"></script>
+  <script src="../extension/upscaler.js"></script>
+  <script>
+    const SOURCE_W = 320;
+    const SOURCE_H = 180;
+    const pattern = document.createElement("canvas");
+    pattern.width = SOURCE_W;
+    pattern.height = SOURCE_H;
+    const ctx = pattern.getContext("2d", { alpha: false });
+    let t = 0;
+
+    function drawPattern() {
+      const w = SOURCE_W;
+      const h = SOURCE_H;
+      ctx.fillStyle = "#14202b";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 8; i += 1) {
+        const g = 24 + i * 8;
+        ctx.fillStyle = "rgb(" + g + "," + (g + 12) + "," + (g + 28) + ")";
+        ctx.fillRect(0, 36 + i * 12, w, 12);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 28, w, h - 56);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 16) {
+        ctx.moveTo(x + 0.5, 28);
+        ctx.lineTo(x + 0.5, h - 28);
+      }
+      for (let y = 28; y <= h - 28; y += 16) {
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(w, y + 0.5);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "#ffe14a";
+      ctx.beginPath();
+      ctx.moveTo(0, h - 28);
+      ctx.lineTo(w, 28);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#ff2a2a";
+      ctx.fillRect(0, 0, w, 28);
+      ctx.fillStyle = "#2a6bff";
+      ctx.fillRect(0, h - 28, w, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px Segoe UI, sans-serif";
+      ctx.fillText("OBEN", 12, 58);
+      ctx.fillText("UNTEN", 12, h - 36);
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.fillText("feine Schrift bleibt lesbar", 12, 80);
+      const bx = (t * 3) % (w + 30) - 15;
+      ctx.fillStyle = "#3ddc84";
+      ctx.fillRect(bx, 100, 14, 48);
+      t += 1;
+    }
+
+    const raw = document.getElementById("raw");
+    const up = document.getElementById("up");
+    const probe = document.getElementById("probe");
+    const clicks = document.getElementById("clicks");
+    const under = document.getElementById("under");
+    let n = 0;
+    under.addEventListener("click", () => {
+      n += 1;
+      clicks.textContent = "Klicks: " + n;
+    });
+
+    drawPattern();
+    const stream = pattern.captureStream(30);
+    raw.srcObject = stream;
+    up.srcObject = stream;
+    raw.play();
+    up.play();
+    (function loop() {
+      drawPattern();
+      requestAnimationFrame(loop);
+    })();
+
+    const session = new StreamUpscaler(up, {
+      sharpness: 70,
+      denoise: true,
+      compare: false,
+      quality: "full",
+      lowLatency: false,
+      preserveDrawingBuffer: true,
+      onStats(stats) {
+        const scale = (Math.round(stats.scale * 100) / 100).toFixed(2);
+        document.getElementById("stats").textContent =
+          stats.inW + "×" + stats.inH + " → " + stats.outW + "×" + stats.outH
+          + " · " + scale + "× · " + stats.mode
+          + (stats.fps ? " · " + Math.round(stats.fps) + " fps" : "");
+      },
+      onError(err) {
+        probe.textContent = "FEHLER " + (err && err.message ? err.message : err);
+      },
+    });
+    session.setEnabled(true);
+
+    const holder = document.createElement("div");
+    holder.style.cssText = "position:absolute;right:16px;bottom:16px;pointer-events:auto;";
+    const shadow = holder.attachShadow({ mode: "open" });
+    const shadowButton = document.createElement("button");
+    shadowButton.textContent = "Panel-Klick";
+    shadowButton.style.cssText = "pointer-events:auto;padding:8px 12px;font:14px Segoe UI,sans-serif;";
+    shadow.appendChild(shadowButton);
+    let panelClicks = 0;
+    shadowButton.addEventListener("click", () => {
+      panelClicks += 1;
+      shadowButton.textContent = "Panel-Klick " + panelClicks;
+    });
+    session.layer.appendChild(holder);
+
+    function placeUnder() {
+      const rect = up.getBoundingClientRect();
+      under.style.left = (rect.left + rect.width / 2 - 70) + "px";
+      under.style.top = (rect.top + rect.height / 2 - 16) + "px";
+    }
+    placeUnder();
+    window.addEventListener("resize", placeUnder);
+
+    document.getElementById("toggle").addEventListener("click", () => {
+      const on = !session.enabled;
+      session.setEnabled(on);
+      const button = document.getElementById("toggle");
+      button.textContent = on ? "An" : "Aus";
+      button.classList.toggle("off", !on);
+    });
+    document.getElementById("sharp").addEventListener("input", (event) => {
+      session.setOptions({ sharpness: Number(event.target.value) });
+    });
+    document.getElementById("compare").addEventListener("click", () => {
+      const next = !session.options.compare;
+      session.setOptions({ compare: next });
+      const button = document.getElementById("compare");
+      button.textContent = next ? "Vergleich an" : "Vergleich aus";
+      button.classList.toggle("off", !next);
+    });
+
+    setTimeout(() => {
+      placeUnder();
+      const gl = session.gl;
+      const canvas = session.canvas;
+      if (!gl || !canvas.width) {
+        probe.textContent = "FEHLER kein Bild";
+        return;
+      }
+      const x = Math.max(2, Math.round(canvas.width * (8 / SOURCE_W)));
+      const top = new Uint8Array(4);
+      const bot = new Uint8Array(4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.readPixels(x, canvas.height - 8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, top);
+      gl.readPixels(x, 8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bot);
+      const upright = top[0] > 180 && top[2] < 100 && bot[2] > 180 && bot[0] < 100;
+      const visible = canvas.style.visibility === "visible" && up.style.opacity === "0";
+      probe.textContent = [
+        upright ? "Ausrichtung OK" : "Ausrichtung falsch",
+        visible ? "Overlay OK" : "Overlay falsch",
+        "oben " + top[0] + "," + top[1] + "," + top[2],
+        "unten " + bot[0] + "," + bot[1] + "," + bot[2],
+        "canvas " + canvas.width + "×" + canvas.height,
+      ].join(" · ");
+      probe.dataset.ok = upright && visible ? "1" : "0";
+    }, 900);
+  </script>
+</body>
+</html>

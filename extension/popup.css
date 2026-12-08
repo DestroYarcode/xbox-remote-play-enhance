@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  width: 320px;
+  box-sizing: border-box;
+  padding: 14px;
+  background: #101614;
+  color: #f3f7f4;
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+button, select, input {
+  font: inherit;
+  color: inherit;
+}
+
+#power {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  background: #2a3330;
+}
+
+#power.on {
+  background: #107c10;
+  color: white;
+}
+
+.row, .check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 6px;
+  color: #d5e2da;
+}
+
+.check {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #3ddc84;
+}
+
+select {
+  width: 100%;
+  margin-top: 4px;
+  background: #1b2420;
+  border: 1px solid #31443a;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+#tune {
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+#reset {
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  background: #2a3330;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: #8ea196;
+  font-size: 12px;
+}

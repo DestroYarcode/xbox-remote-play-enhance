@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Xbox Bildverbesserung",
+    "description": "Name der Erweiterung in Chrome auf Deutsch."
+  },
+  "extDescription": {
+    "message": "Skaliert, schärft und beruhigt das Xbox-Remote-Play-Bild in Chrome.",
+    "description": "Beschreibung der Erweiterung in Chrome auf Deutsch."
+  },
+  "toggleCommand": {
+    "message": "Bildverbesserung an oder aus",
+    "description": "Beschreibung der Tastenkombination."
+  }
+}

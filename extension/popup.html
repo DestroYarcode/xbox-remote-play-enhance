@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title data-i18n="extTitle">Xbox Bildverbesserung</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <strong data-i18n="extShort">Xbox Bild</strong>
+    <button id="power" type="button">An</button>
+  </header>
+  <label class="row" for="sharpness"><span data-i18n="sharpness">Schärfe</span> <span id="sharpness-out">62</span></label>
+  <input id="sharpness" type="range" min="0" max="100" value="62" />
+  <label class="check"><input id="denoise" type="checkbox" /> <span data-i18n="denoise">Kompression glätten</span></label>
+  <label class="row" for="look"><span data-i18n="look">Look</span></label>
+  <select id="look">
+    <option value="real" data-i18n="lookReal">Realistischer</option>
+    <option value="vivid" data-i18n="lookVivid">Kräftig, mit Kantenglättung</option>
+    <option value="ultra" data-i18n="lookUltra">Test: ultra real</option>
+    <option value="eigen" data-i18n="lookCustom">Eigen</option>
+    <option value="neutral" data-i18n="lookNeutral">Nur scharf</option>
+  </select>
+  <div id="tune"></div>
+  <button id="reset" type="button" data-i18n="reset">Diesen Look zurücksetzen</button>
+  <label class="check"><input id="motion" type="checkbox" /> <span data-i18n="motion">Bewegung weicher</span></label>
+  <label class="row" for="stream"><span data-i18n="stream">Stream von der Konsole</span></label>
+  <select id="stream">
+    <option value="auto" data-i18n="streamAuto">Automatisch, Seite entscheidet</option>
+    <option value="hq" data-i18n="streamHq">1080p HQ, nur wenn es bei 1080p hängen bleibt</option>
+    <option value="1080p" data-i18n="stream1080">1080p</option>
+  </select>
+  <label class="check"><input id="compare" type="checkbox" /> <span data-i18n="compare">Vergleich, links Original</span></label>
+  <label class="row" for="quality"><span data-i18n="quality">Leistung</span></label>
+  <select id="quality">
+    <option value="full" data-i18n="qualityFull">Voll, extra Filter</option>
+    <option value="light" data-i18n="qualityLight">Leicht, weniger Last</option>
+  </select>
+  <label class="row" for="lang"><span data-i18n="language">Sprache</span></label>
+  <select id="lang">
+    <option value="de">Deutsch</option>
+    <option value="en">English</option>
+  </select>
+  <p class="note" data-i18n="note">Automatisch lässt die Seite die höchste Stufe schicken. 1080p HQ nur wählen, wenn der Stream unter 1440p hängen bleibt. Danach neu verbinden. Strg+Umschalt+Y schaltet den Filter um.</p>
+  <script src="i18n.js"></script>
+  <script src="looks.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

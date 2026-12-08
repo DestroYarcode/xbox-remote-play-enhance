@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Xbox Picture Enhance",
+    "description": "Extension name shown by Chrome in English."
+  },
+  "extDescription": {
+    "message": "Scales, sharpens, and steadies the Xbox Remote Play picture in Chrome.",
+    "description": "Extension description shown by Chrome in English."
+  },
+  "toggleCommand": {
+    "message": "Turn picture enhancement on or off",
+    "description": "Keyboard shortcut description."
+  }
+}
