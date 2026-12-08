@@ -6,6 +6,16 @@ Inoffizielle Chrome-Erweiterung, die das Bild von Xbox Remote Play skaliert, sch
 
 Zum Hochskalieren läuft [AMD FidelityFX Super Resolution 1.0](NOTICE.txt) (EASU und RCAS) als WebGL2-Shader in Chrome. Dafür ist keine AMD-Grafikkarte nötig. NVIDIA, Intel und AMD funktionieren, auch integrierte Grafik, solange Chrome einen WebGL2-Kontext erzeugen kann. Fehlt WebGL2, bleibt das Originalbild sichtbar.
 
+![Original links, Bildverbesserung rechts](Differnce.jpg)
+
+*Derselbe Moment aus einem Stream. Links das Original, rechts die Bildverbesserung.*
+
+## Panel
+
+Das Panel sitzt unten links auf dem Stream. Am Titel lässt es sich verschieben. Das × im Panel schließt es.
+
+Links am Bildrand, auf halber Höhe, bleibt ein Knopf. Ein Klick klappt das Panel ein, der nächste holt es wieder hervor. Grün heißt, der Filter ist an, dunkel heißt, er ist aus. Strg+Umschalt+Y schaltet den Filter, ohne das Panel zu öffnen.
+
 ## Sprache
 
 Im Popup der Symbolleiste und im Bild-Panel gibt es unten **Sprache**. Deutsch und English gelten für Popup, Panel und das Symbol in der Leiste und bleiben gespeichert. Ohne eigene Wahl folgt das Tool der Sprache von Chrome.

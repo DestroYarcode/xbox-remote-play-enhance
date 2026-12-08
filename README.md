@@ -6,6 +6,16 @@ Unofficial Chrome extension that scales, sharpens, and steadies Xbox Remote Play
 
 The upscaler is [AMD FidelityFX Super Resolution 1.0](NOTICE.txt) (EASU and RCAS), running as a WebGL2 shader inside Chrome. It does not require an AMD graphics card. NVIDIA, Intel, and AMD GPUs all work, including integrated graphics, as long as Chrome can create a WebGL2 context. If WebGL2 is missing, the original picture stays on screen.
 
+![Original stream on the left, enhanced picture on the right](Differnce.jpg)
+
+*Same moment from a stream. Left is the original, right is the enhancement.*
+
+## Panel
+
+The panel sits at the bottom left of the stream. Drag its title to move it. The × in the panel closes it.
+
+A tab stays on the left edge, halfway up the picture. Click it to collapse the panel, and click it again to bring the panel back. Green means the filter is on, dark means it is off. Ctrl+Shift+Y toggles the filter without opening the panel.
+
 ## Language
 
 Open **Language** in the toolbar popup or in the on-screen panel and choose Deutsch or English. The choice is saved and applies to the popup, the panel, and the toolbar badge. Until you choose, the tool follows Chrome's language.

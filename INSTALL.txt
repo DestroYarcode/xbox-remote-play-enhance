@@ -4,7 +4,7 @@ Xbox Bildverbesserung in Chrome laden
 2. Oben rechts „Entwicklermodus“ einschalten.
 3. „Entpackte Erweiterung laden“ und den Ordner „xbox remoteplay tool“ wählen, also den Ordner, der direkt die Datei manifest.json enthält. Nicht eine einzelne Datei anklicken.
 4. https://play.xbox.com/remoteplay neu laden.
-5. Remote Play starten. Unten links erscheint „Bild“, sobald das Stream-Bild da ist.
+5. Remote Play starten. Unten links erscheint „Bild“, sobald das Stream-Bild da ist. Links auf halber Höhe klappt ein Knopf das Panel ein und wieder auf. Grün heißt, der Filter ist an.
 
 Strg+Umschalt+Y schaltet den Filter an und aus. Die Taste lässt sich unter chrome://extensions/shortcuts ändern.
 

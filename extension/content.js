@@ -203,8 +203,10 @@
     panel.motion.checked = cfg.motion !== false;
     panel.stream.value = streamValue(cfg.stream);
     panel.root.hidden = !!cfg.menuClosed;
-    panel.dot.hidden = !cfg.menuClosed;
     panel.dot.classList.toggle("on", cfg.enabled !== false);
+    panel.dot.textContent = cfg.menuClosed ? "\u203A" : "\u2039";
+    panel.dot.title = cfg.menuClosed ? t("openPanel") : t("minimizePanel");
+    panel.dot.setAttribute("aria-expanded", cfg.menuClosed ? "false" : "true");
     panel.stats.textContent = statsLine();
   }
 
@@ -246,22 +248,25 @@
         .dot {
           all: initial;
           position: absolute;
-          left: 8px;
+          left: 0;
           top: 50%;
-          width: 14px;
-          height: 14px;
-          margin: -7px 0 0;
+          width: 18px;
+          height: 44px;
+          margin: -22px 0 0;
           border: 0;
-          border-radius: 50%;
+          border-radius: 0 10px 10px 0;
           padding: 0;
-          background: #5c636a;
-          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45);
+          background: rgba(12, 18, 14, 0.92);
+          box-shadow: 0 0 0 1px rgba(140, 190, 150, 0.35);
+          color: #e7f6ec;
+          font: 18px/44px "Segoe UI", system-ui, sans-serif;
+          text-align: center;
           cursor: pointer;
           pointer-events: auto;
         }
         .dot.on {
-          background: #3ddc84;
-          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45), 0 0 12px #3ddc84;
+          background: #107c10;
+          color: white;
         }
         label.row { display: flex; justify-content: space-between; color: #c5d5cb; }
         input[type="range"] { width: 100%; accent-color: #3ddc84; }
@@ -275,7 +280,7 @@
         .stats { margin: 2px 0 0; color: #9aaba0; font-size: 12px; line-height: 1.35; }
         .hint { margin: 0; color: #73867c; font-size: 11px; }
       </style>
-      <button class="dot" type="button" data-i18n="openPanel" data-i18n-attr="title" title="Bildverbesserung öffnen" hidden></button>
+      <button class="dot" type="button" title="Panel einklappen" aria-expanded="true">‹</button>
       <div class="panel">
         <div class="head">
           <span class="name" data-i18n="panelName">Bild</span>
@@ -359,7 +364,7 @@
     panel.dot.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      persist({ menuClosed: false });
+      persist({ menuClosed: !cfg.menuClosed });
     });
     panel.sharpness.addEventListener("input", () => {
       persist({ sharpness: Number(panel.sharpness.value) });
